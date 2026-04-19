@@ -1,0 +1,92 @@
+# Your Final Architectural Challenge:
+# Draft the Python pseudocode (or actual Python code if you prefer) for the main database insertion loop.
+# 
+# Requirements for this loop:
+# 
+# Assume you have already loaded a clean JSON object from the LLM containing the job details.
+# 
+# Generate a unique job_id (a hash of the job_url).
+# 
+# Write the SQL execution logic to handle the Upsert:
+# 
+# If the job_id does NOT exist in the table, insert the whole row.
+# 
+# If the job_id DOES exist, update ONLY the last_updated_at timestamp. (Hint: SQLite has a specific INSERT ON CONFLICT syntax for this).
+- Before the loop, create if table not exists
+
+- In the loop, check if its a json object returned, if not print error into log file
+
+- If return object is valid, first use a hashing algorithm to generate a hashed job_id based on job url, if job_id does not exist insert an entry into into the database with the data, use INSERT ON CONFLICT to handle the case where the job id already existed, update the column of last_updated_at for conflict cases while maintaining the rest.
+
+
+🚨 The Final Review: Two Production Patches
+1. The "Dirty URL" Trap (Hashing Error)
+
+The Issue: You are hashing the job_url to create the job_id. However, career pages often add tracking parameters (e.g., company.com/job/123?source=linkedin and company.com/job/123?source=indeed). If you hash the raw URL, the same job will generate two different IDs, bypassing your deduplication entirely.
+
+The Fix: Before you hash it, strip the URL of any query parameters using Python's string manipulation.
+
+Pseudocode fix: clean_url = job_url.split('?')[0]
+
+2. The "N+1" SQLite Bottleneck
+
+The Issue: If you run an INSERT command and commit() inside the loop for every single job, SQLite has to lock and unlock the database file 1,000 times. It is incredibly slow.
+
+The Fix: Move the database commit() outside the loop. Let the loop execute the INSERT ON CONFLICT statements in memory, and then commit the entire batch at the end.
+
+🏆 The Blueprint to Code
+To show you exactly how your pseudocode translates into the final engine, here is the Python and SQL syntax that makes your UPSERT logic work flawlessly.
+
+Python
+import hashlib
+import sqlite3
+import json
+import logging
+
+# Set up logging for failures (from your spec!)
+logging.basicConfig(filename='pipeline_errors.log', level=logging.ERROR)
+
+# 1. Connect and create table (Outside the loop)
+conn = sqlite3.connect('semiconductor_jobs.db')
+cursor = conn.cursor()
+# ... (Execute your CREATE TABLE statement here) ...
+
+# Assuming 'llm_responses' is your list of raw LLM outputs
+for response in llm_responses:
+    try:
+        # 2. Check if valid JSON
+        job_data = json.loads(response)
+        
+        # 3. Clean the URL and Hash it
+        raw_url = job_data.get("job_url", "")
+        clean_url = raw_url.split('?')[0] 
+        job_id = hashlib.sha256(clean_url.encode('utf-8')).hexdigest()
+        
+        # 4. The UPSERT Execution
+        # Notice we don't need an IF/ELSE here. SQLite handles the logic.
+        cursor.execute("""
+            INSERT INTO jobs (
+                job_id, company_name, job_title, job_category, 
+                seniority_level, location, job_url
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(job_id) DO UPDATE SET 
+                last_updated_at = CURRENT_TIMESTAMP;
+        """, (
+            job_id,
+            job_data.get("company_name"),
+            job_data.get("job_title"),
+            job_data.get("job_category"),
+            job_data.get("seniority_level"),
+            job_data.get("location"),
+            clean_url
+        ))
+
+    except json.JSONDecodeError:
+        logging.error(f"LLM Output was not valid JSON: {response}")
+    except Exception as e:
+        logging.error(f"Database error for job {job_id}: {str(e)}")
+
+# 5. Commit the batch transaction (Outside the loop!)
+conn.commit()
+conn.close()

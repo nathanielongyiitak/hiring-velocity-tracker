@@ -1,0 +1,39 @@
+- Retrieve info (job position name, job position description) through api on current job openings from platforms like workday/linkedin/indeed/jobstreet etc with keywords like "AI", "semiconductor", "chip".
+
+- Print to a log file to capture the status of the run e.g. starting data scraping, or the result retrieved from api, also catch and print error too if hit.
+
+- Iterate through the data line by line and write to a jsonl file.
+
+- Retrieve and iterate through data from jsonl file, call LLM to process and give data a category of job. Create a list to store the categories identified by AI, in each iteration of data ask LLM to cross check if the job name/description match any of existing job category, if not create new job category and add to the list. In each iteration write the data into a csv file, with the job name, job description and job category.
+
+- Connect to an sqlite3 db_path, create table of job with job name, job description and job category if not exist yet. Read csv file, skip first line and iterate throught the remaining line, add entry into db file
+
+- Create a script that query the db and display pie chart of the rule categories 
+
+- Add-on feature: allow specification of platform (e.g. indeed/workday/jobstreet) to pinpoint specific platform openings.
+
+- Add-on feature: allow specification of keywords to pinpoint specific category job openings.
+
+
+
+🚨 The Code Review: 3 Critical Vulnerabilities to Fix
+Your logic is sound, but in the real world, this script will break or produce garbage data within a week. Here is why, and how we fix it:
+
+Vulnerability 1: The "Official API" Trap
+You mentioned using APIs for LinkedIn, Indeed, and Workday.
+
+The Reality: They do not offer public APIs for this. LinkedIn and Indeed actively block automated scraping, and Workday URLs are highly localized.
+
+The Fix: We must design the pseudocode to either use a specialized third-party scraping API (like Apify or ZenRows) or scrape the companies' direct corporate career pages rather than massive aggregators.
+
+Vulnerability 2: The LLM "Category Explosion"
+You proposed asking the LLM to dynamically create a list of categories and add to it if a new one appears.
+
+The Reality: If you process 1,000 jobs, the LLM will hallucinate slight variations. By day three, you will have categories for "Software Engineer", "SW Dev", "Software Eng", "AI Dev", and "AI Developer". Your data will be hopelessly fragmented.
+
+The Fix: Provide a strict, predefined taxonomy. We will tell the LLM: "You must categorize the job into one of these 8 exact categories (e.g., Hardware Engineering, AI/ML Ops, Supply Chain, Sales). If it does not fit, categorize it as 'Other'."
+
+Vulnerability 3: The Deduplication Blindspot (The Biggest Issue)
+If the script runs daily, and a "Senior GPU Architect" job is posted on Monday and stays up for 30 days, your current loop will insert it into the database 30 separate times. Your charts will look like the company is hiring 30 architects.
+
+The Fix: We need an Upsert (Insert or Update) mechanism in our SQLite logic. We must generate a unique ID (e.g., hashing the Job URL) for every job. When we write to the database, the logic must be: If the Job ID exists, update the "Last_Seen_Date". If it does not exist, insert it.

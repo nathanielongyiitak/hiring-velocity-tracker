@@ -1,0 +1,16 @@
+- Must we follow write to jsonl->retrieve from jsonl to write to csv->retrieve from csv to write to db file for SQL extraction, can I skip the csv creation part and just send them straight to db file during jsonl file iteration?
+
+- Is pie chart suitable or should we use horizontal bar chart in case number of categories is a lot, or should we make a conditional if rule categories <5 use pie else use bar?
+
+
+
+🎯 Answering Your Design Questions
+1. Can we skip the CSV and go straight from JSONL to SQLite?
+Absolutely. In fact, you must skip the CSV. Writing to a CSV is an anti-pattern here. Job descriptions are notorious for containing commas, semicolons, line breaks, and weird Unicode characters. If you write that to a standard CSV, it will inevitably break your delimiters, and your database ingestion will fail.
+
+JSONL handles nested structures and special characters natively. Your optimized pipeline is: Extract -> Save raw JSONL -> LLM processing -> Save clean JSONL -> Insert to SQLite.
+
+2. Pie chart vs. Bar chart?
+Your instinct is 100% correct. Pie charts are terrible for anything more than 3-5 categories because humans are bad at comparing angles. A horizontal bar chart is universally superior for job categories because the labels are often long (e.g., "Physical Verification Engineer").
+
+However, remember our core objective: to derive insights on operational shifts. A static bar chart only shows what is happening today. To show a shift, you need a Time-Series Line Chart or a Stacked Bar Chart (e.g., X-axis = Date, Y-axis = Number of Open Roles, Lines/Colors = Job Categories).

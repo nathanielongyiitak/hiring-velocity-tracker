@@ -1,0 +1,20 @@
+Your Final Challenge:
+Draft the prompt or pseudocode for visualizer.py.
+
+Technical Requirements:
+
+Database Connection: How do we connect to the semiconductor_jobs.db located in the output/ folder?
+
+The SQL Query: Write the exact SQL query you need to count the total number of jobs grouped by job_category.
+
+Visualization Library: Specify which Python library you want to use (e.g., matplotlib, seaborn, or plotly for interactive charts).
+
+Display Logic: How do we plot this data into a horizontal bar chart and sort it so the highest hiring category is at the top?
+
+```
+- connect to semiconductor_jobs.db located in the output/ folder using sqlite3
+
+- retrieve data through sql query that counts total number of jobs grouped by job_category
+
+- plot tha data into horizontal bar chart and sort in a way that the highest hiring category is at the top
+```

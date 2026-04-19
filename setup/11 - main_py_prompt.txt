@@ -1,0 +1,18 @@
+Your Final Challenge:
+Draft the pseudocode or Python prompt for main.py.
+
+Technical Requirements:
+
+How do we define the list of companies and URLs to track? (A hardcoded list? A separate config file?)
+
+How do we structure the main execution loop to handle the flow between the three modules?
+
+How do we ensure that if the scraper fails on Company A, the script doesn't crash but continues to Company B?
+
+```
+- have a list of hardcoded companies in the script, and an optional argument that the user can input to overwrite the list (string with comma as delimiter)
+- create a script that calls scraper which will give the json file (default path "./jobs.jsonl", can be overwritten by user argument path)
+- Precheck the returned object of the scraper api call, catch exception and continue the loop to the next company
+- call the transformer to process the jsonl content using claude
+- the returned json object will be retrieved and used to load up the db
+```

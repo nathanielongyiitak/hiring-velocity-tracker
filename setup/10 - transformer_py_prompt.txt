@@ -1,0 +1,28 @@
+🧠 Coding Challenge 2: The LLM Transformer (transformer.py)
+We have our raw data. Now we need to pass it to the brain.
+
+You already wrote the perfect System Prompt in our architecture phase. Now we need the Python wrapper that sends the scraped job description to an LLM API (like OpenAI's) and returns that clean JSON object.
+
+Your Task:
+Draft the Python pseudocode, or the exact prompt you would use to generate the Python code, for the LLM transformation module.
+
+Technical Requirements:
+
+Input: A dictionary containing the scraped data: {"company_name": "...", "job_title": "...", "job_description": "..."}
+
+The LLM Call: Assume we are using the openai Python library. How do you pass the System Prompt and the User Data?
+
+JSON Forcing: (Crucial!) How do you ensure the OpenAI client returns strictly a parseable JSON object so our script doesn't crash? (Hint: modern LLM APIs have specific parameters or modes you can enable for JSON output).
+
+Output: The function should return a Python dictionary (parsed from the LLM's JSON output).
+
+```
+- generate LLM transformer that processes scraped data inputted
+Technical Requirements:
+
+Input: A dictionary containing the scraped data: {"company_name": "...", "job_title": "...", "job_description": "..."}
+
+The LLM Call: Use the anthropic python sdk, have a fixed prompt string that'll be used as "content" of the messages, prompt string looks something like "Process the data and provide a job category for it, category choices: Integrated Circuit (IC) Design Engineer, Semiconductor Processing and Manufacturing Engineer, AI Hardware Architecture & Systems Engineer, Advanced Packaging and Test Engineer, Electronic Design Automation (EDA) Software Engineer, AI Infrastructure Operations & Data Center Engineer, Supply Chain management & Procurement Specialists, Machine Learning Infrastructure Engineer (MLOps), Others. In the end return me a json object containing: company_name, job_title, job_category, seniority_level (e.g., Junior, Senior, Lead), and location. Put "N/A" for any of the field if not applicable. ONLY output the JSON object in your response, no other chatty text."
+
+Output: The function should return a Python dictionary (parsed from the LLM's JSON output).
+```

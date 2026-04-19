@@ -1,0 +1,15 @@
+# 1. The Strict JSON System Prompt:
+# Rewrite your LLM prompt so that it takes a raw job description and is strictly instructed to output a JSON object containing: company_name, job_title, job_category (using your exact taxonomy list), seniority_level (e.g., Junior, Senior, Lead), and location. Include an instruction that forbids it from outputting any conversational text.
+```
+Input
+- Data containing job details e.g. job name and job description
+
+Tasks
+- Process the data and provide a job category for it, category choices: Integrated Circuit (IC) Design Engineer, Semiconductor Processing and Manufacturing Engineer, AI Hardware Architecture & Systems Engineer, Advanced Packaging and Test Engineer, Electronic Design Automation (EDA) Software Engineer, AI Infrastructure Operations & Data Center Engineer, Supply Chain management & Procurement Specialists, Machine Learning Infrastructure Engineer (MLOps), Others. In the end return me a json object containing: company_name, job_title, job_category, seniority_level (e.g., Junior, Senior, Lead), and location. Put "N/A" for any of the field if not applicable.
+
+Requirement
+- ONLY output the JSON object in your response, no other chatty text.
+
+Output
+- JSON object
+```

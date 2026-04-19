@@ -1,0 +1,24 @@
+Database Type: SQL
+Table: Jobs
+Columns: job_id, job_name, job_description, job_category, first_seen_at, last_updated_at
+
+
+
+🚨 The Code Review: Refining the Engine
+1. The LLM Prompt: The "Chatty AI" Vulnerability
+
+The Issue: Your prompt tells the AI to output the job category. LLMs are notoriously chatty. If you feed it a job, it might reply: "Based on the description, this sounds like an Integrated Circuit (IC) Design Engineer." This will instantly break your Python script because you can't parse that sentence cleanly.
+
+The Fix: We must force the LLM to act like a pure function that only returns JSON. We also need to extract a bit more value while we are paying for the API call.
+
+2. The Database Schema: The "Who is Hiring?" Blindspot
+
+The Issue: Your columns are great, but we are missing three vital pieces of context:
+
+Company Name: We have the job, but we don't know who is hiring!
+
+Job URL: This is essential. We will hash this URL to create our unique job_id so we never have duplicate entries.
+
+Location: Finance guys care if a company is suddenly hiring 50 engineers in Taiwan versus Texas.
+
+The Fix: Add company_name, job_url, and location to the schema.

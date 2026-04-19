@@ -1,0 +1,3 @@
+# Job Opening Tracker
+Function: scraps from the web to gather the global semiconductor industry and AI infrastructure space.
+Objective: to extract information and derive insights on operational shifts in market demans on job nature.

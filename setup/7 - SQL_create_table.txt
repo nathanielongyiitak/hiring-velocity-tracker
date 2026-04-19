@@ -1,0 +1,32 @@
+CREATE TABLE IF NOT EXISTS jobs (
+    job_id NUMBER PRIMARY KEY,
+    job_title TEXT,
+    job_category TEXT,
+    seniority_level TEXT,
+    location TEXT,
+    job_url TEXT
+)
+
+🚨 The Code Review: SQL Schema Leaks
+Take a close look at your SQLite statement compared to what the LLM is outputting:
+
+Missing Data: You instructed the LLM to output company_name, but there is no company_name column in your table to store it.
+
+Missing Time-Tracking: We explicitly discussed adding first_seen_at and last_updated_at to track hiring velocity, but they didn't make it into the final query.
+
+The Data Type Trap: You set job_id as NUMBER. If you are coming from a statically typed background like Java, you might be used to strict integer IDs. But in this pipeline, we are going to generate the job_id by hashing the job_url (e.g., using SHA-256) so we get a unique, reproducible string like "a7f8b9...". Therefore, job_id needs to be TEXT.
+
+Here is the corrected schema:
+
+SQL
+CREATE TABLE IF NOT EXISTS jobs (
+    job_id TEXT PRIMARY KEY,
+    company_name TEXT,
+    job_title TEXT,
+    job_category TEXT,
+    seniority_level TEXT,
+    location TEXT,
+    job_url TEXT,
+    first_seen_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    last_updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+)

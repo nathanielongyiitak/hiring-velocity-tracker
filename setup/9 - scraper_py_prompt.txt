@@ -1,0 +1,34 @@
+🚨 Coding Challenge 1: The Extractor (scraper.py)
+We will start with the hardest physical part: getting the data off the web.
+
+To keep this MVP focused, let's assume we are targeting companies that use Greenhouse as their job board (many tech and AI companies do, and their HTML is relatively clean to scrape).
+
+Your Task:
+Write the prompt you would feed an AI to generate the Python code for this module, or write the Python code yourself if you prefer.
+
+Technical Requirements for your prompt/code:
+
+Libraries: Use requests and BeautifulSoup.
+
+Input: The function should accept a company_name and a board_url.
+
+Target Elements: The script needs to find the job title and the link to the job description. (Hint for Greenhouse: jobs are usually wrapped in <div class="opening"> with an <a> tag inside).
+
+Output: The function MUST return a list of dictionaries. Each dictionary should look exactly like this:
+{"company_name": "NVIDIA", "job_title": "Senior IC Designer", "job_url": "https://..."}
+
+Error Handling: It needs to handle basic web errors (e.g., page not found, timeout) gracefully without crashing the whole program.
+
+```
+Tasks
+- generate a scraper script that scraps from Greenhouse webpage
+Technical Requirements
+Libraries: Use requests and BeautifulSoup.
+
+Input: The function should accept a company_name and a board_url.
+
+Target Elements: The script needs to find the job title and the link to the job description. (Hint for Greenhouse: jobs are usually wrapped in <div class="opening"> with an <a> tag inside).
+
+Output: The function MUST return a list of dictionaries. Each dictionary should look exactly like this:
+{"company_name": "NVIDIA", "job_title": "Senior IC Designer", "job_url": "https://..."}
+```
